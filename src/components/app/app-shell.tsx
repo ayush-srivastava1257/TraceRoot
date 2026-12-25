@@ -12,13 +12,17 @@ import {
   ChevronRight,
   FolderGit2,
   Gauge,
+  Github,
+  Globe,
   GitBranch,
   GitPullRequest,
   History,
   LayoutDashboard,
+  Loader2,
   Menu,
   Network,
   Package,
+  RefreshCw,
   Search,
   Settings,
   ShieldAlert,
@@ -38,14 +42,8 @@ import type {
   MemoryEntry,
   SecurityFinding,
 } from "@/types/traceroot";
-import {
-  DEMO_DEPENDENCIES,
-  DEMO_INVESTIGATIONS,
-  DEMO_MEMORY_ENTRIES,
-  DEMO_SECURITY_FINDINGS,
-} from "@/data/demo-data";
 import { TraceRootLogo } from "@/components/brand/logo";
-import { Badge, NavigationItem, SeverityIndicator } from "@/components/ui/primitives";
+import { Badge, Button, NavigationItem, SeverityIndicator } from "@/components/ui/primitives";
 
 interface NavGroup {
   id: string;
@@ -112,6 +110,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
   const router = useRouter();
   const {
     authUser,
+    backendChecked,
+    backendHealth,
+    hasRepo,
+    refreshBackendStatus,
     logout,
     repositories,
     selectedRepoId,
@@ -129,7 +131,7 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     setGlobalSearchOpen,
   } = useApp();
 
-  const isLive = selectedRepo.mode === "connected";
+  const isLive = hasRepo && selectedRepo.mode === "connected";
   const [liveInvs, setLiveInvs] = useState<Investigation[]>([]);
   const [liveSecs, setLiveSecs] = useState<SecurityFinding[]>([]);
   const [liveDeps, setLiveDeps] = useState<DependencyRecord[]>([]);
@@ -198,10 +200,10 @@ export function AppShell({ children }: { children: React.ReactNode }) {
     const pages = NAV_GROUPS.flatMap((g) => g.items).filter(
       (i) => !q || i.label.toLowerCase().includes(q)
     );
-    const invPool = isLive ? liveInvs : DEMO_INVESTIGATIONS;
-    const secPool = isLive ? liveSecs : DEMO_SECURITY_FINDINGS;
-    const depPool = isLive ? liveDeps : DEMO_DEPENDENCIES;
-    const memPool = isLive ? liveMems : DEMO_MEMORY_ENTRIES;
+    const invPool = liveInvs;
+    const secPool = liveSecs;
+    const depPool = liveDeps;
+    const memPool = liveMems;
 
     const invs = invPool.filter(
       (i) =>
@@ -591,7 +593,72 @@ export function AppShell({ children }: { children: React.ReactNode }) {
 
         {/* Page body */}
         <main className="flex-1 p-4 sm:p-6 md:p-8 max-w-[1440px] w-full mx-auto">
-          {children}
+          {!backendChecked ? (
+            <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-6">
+              <Loader2 className="w-6 h-6 text-forest animate-spin mb-3" strokeWidth={1.6} />
+              <h1 className="font-serif text-[26px] text-forest">Connecting to TraceRoot…</h1>
+              <p className="text-[13.5px] text-forest/70 mt-1.5 max-w-md">
+                Checking your live backend status. Hosted free-tier servers can take 20–45 seconds to wake up.
+              </p>
+            </div>
+          ) : !backendHealth ? (
+            <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-6">
+              <h1 className="font-serif text-[28px] text-forest">Backend unavailable</h1>
+              <p className="text-[13.5px] text-forest/75 mt-2 max-w-md leading-relaxed">
+                TraceRoot doesn&apos;t show made-up demo data when the backend can&apos;t be reached. Wait a moment for the server to wake up and retry.
+              </p>
+              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                <Button variant="gold" size="md" onClick={() => refreshBackendStatus()}>
+                  <RefreshCw className="w-4 h-4" strokeWidth={1.5} />
+                  Retry connection
+                </Button>
+                <Link href="/">
+                  <Button variant="outline-dark" size="md">Back to home</Button>
+                </Link>
+              </div>
+            </div>
+          ) : !hasRepo ? (
+            <div className="min-h-[60vh] flex flex-col items-center justify-center text-center px-6">
+              <h1 className="font-serif text-[30px] text-forest">No repository connected yet</h1>
+              <p className="text-[14px] text-forest/75 mt-2 max-w-md leading-relaxed">
+                Sign in with GitHub or scan any public GitHub repository to load real code intelligence, architecture graphs, and findings.
+              </p>
+              <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
+                {authUser ? (
+                  <Link href="/onboarding">
+                    <Button variant="forest" size="lg">
+                      <Github className="w-4 h-4" strokeWidth={1.6} />
+                      Select a GitHub repository
+                    </Button>
+                  </Link>
+                ) : (
+                  <Button
+                    variant="forest"
+                    size="lg"
+                    onClick={async () => {
+                      const res = await traceRootApi.startGitHubOAuth();
+                      if (res.ok && res.data?.redirectUrl) {
+                        window.location.href = res.data.redirectUrl;
+                      } else {
+                        router.push("/sign-in");
+                      }
+                    }}
+                  >
+                    <Github className="w-4 h-4" strokeWidth={1.6} />
+                    Continue with GitHub
+                  </Button>
+                )}
+                <Link href="/onboarding?mode=public">
+                  <Button variant="gold" size="lg">
+                    <Globe className="w-4 h-4" strokeWidth={1.6} />
+                    Scan a Public Repository
+                  </Button>
+                </Link>
+              </div>
+            </div>
+          ) : (
+            children
+          )}
         </main>
       </div>
 

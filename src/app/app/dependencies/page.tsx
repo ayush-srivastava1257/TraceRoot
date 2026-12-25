@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { Package } from "lucide-react";
 import type { DependencyRecord } from "@/types/traceroot";
-import { DEMO_DEPENDENCIES } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { Badge, Panel, SeverityIndicator } from "@/components/ui/primitives";
@@ -12,12 +11,12 @@ import { DemoBanner, EmptyState, MetricCard } from "@/components/ui/data-compone
 export default function DependenciesPage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
-  const [packages, setPackages] = useState<DependencyRecord[]>(isLive ? [] : DEMO_DEPENDENCIES);
+  const [packages, setPackages] = useState<DependencyRecord[]>([]);
   const [filter, setFilter] = useState("all");
 
   useEffect(() => {
-    if (!isLive) {
-      setPackages(DEMO_DEPENDENCIES);
+    if (!isLive || !selectedRepo.id) {
+      setPackages([]);
       return;
     }
     let cancelled = false;

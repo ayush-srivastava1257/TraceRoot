@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowRight, GitBranch } from "lucide-react";
 import { cn, formatShortDate } from "@/lib/utils";
 import type { CiWorkflowRun } from "@/types/traceroot";
-import { DEMO_CI_RUNS } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { Badge, Button, Panel, StatusIndicator } from "@/components/ui/primitives";
@@ -14,14 +13,13 @@ import { DemoBanner, EmptyState, LogWindow } from "@/components/ui/data-componen
 export default function CiCdIntelligencePage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
-  const [runs, setRuns] = useState<CiWorkflowRun[]>(isLive ? [] : DEMO_CI_RUNS);
+  const [runs, setRuns] = useState<CiWorkflowRun[]>([]);
   const [selectedId, setSelectedId] = useState("");
-  const [loading, setLoading] = useState(isLive);
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (!isLive) {
-      setRuns(DEMO_CI_RUNS);
-      setSelectedId(DEMO_CI_RUNS[0].id);
+    if (!isLive || !selectedRepo.id) {
+      setRuns([]);
       setLoading(false);
       return;
     }

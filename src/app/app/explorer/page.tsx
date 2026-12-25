@@ -4,7 +4,6 @@ import React, { useEffect, useMemo, useState } from "react";
 import { ChevronDown, ChevronRight, FileCode2, Folder, Search } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { FileTreeNode } from "@/types/traceroot";
-import { DEMO_FILE_TREE } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { Badge, Panel, SeverityIndicator } from "@/components/ui/primitives";
@@ -18,19 +17,17 @@ export default function CodebaseExplorerPage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
 
-  const [tree, setTree] = useState<FileTreeNode[]>(isLive ? [] : DEMO_FILE_TREE);
+  const [tree, setTree] = useState<FileTreeNode[]>([]);
   const allFiles = useMemo(() => flattenFiles(tree), [tree]);
-  const [selectedPath, setSelectedPath] = useState("src/billing/webhook_handler.py");
+  const [selectedPath, setSelectedPath] = useState("");
   const [liveContent, setLiveContent] = useState<string>("");
   const [loadingFile, setLoadingFile] = useState(false);
   const [query, setQuery] = useState("");
-  const [expanded, setExpanded] = useState<Record<string, boolean>>({ src: true });
+  const [expanded, setExpanded] = useState<Record<string, boolean>>({});
 
   useEffect(() => {
-    if (!isLive) {
-      setTree(DEMO_FILE_TREE);
-      setSelectedPath("src/billing/webhook_handler.py");
-      setExpanded({ src: true, "src/app": true, "src/billing": true, "src/auth": true, "src/jobs": true });
+    if (!isLive || !selectedRepo.id) {
+      setTree([]);
       return;
     }
     let cancelled = false;

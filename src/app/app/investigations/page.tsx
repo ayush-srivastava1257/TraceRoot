@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import { Search } from "lucide-react";
-import { DEMO_INVESTIGATIONS } from "@/data/demo-data";
 import type { Investigation, SeverityLevel } from "@/types/traceroot";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
@@ -16,14 +15,14 @@ import {
 export default function InvestigationsPage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
-  const [items, setItems] = useState<Investigation[]>(isLive ? [] : DEMO_INVESTIGATIONS);
+  const [items, setItems] = useState<Investigation[]>([]);
   const [query, setQuery] = useState("");
   const [severity, setSeverity] = useState<"all" | SeverityLevel>("all");
   const [status, setStatus] = useState("all");
 
   useEffect(() => {
-    if (!isLive) {
-      setItems(DEMO_INVESTIGATIONS);
+    if (!isLive || !selectedRepo.id) {
+      setItems([]);
       return;
     }
     let cancelled = false;

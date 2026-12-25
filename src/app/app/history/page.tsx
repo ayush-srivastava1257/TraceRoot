@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import type { HistoryRecord } from "@/types/traceroot";
-import { DEMO_HISTORY } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { formatRelativeDate } from "@/lib/utils";
@@ -12,12 +11,12 @@ import { DemoBanner, EmptyState } from "@/components/ui/data-components";
 export default function HistoryPage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
-  const [items, setItems] = useState<HistoryRecord[]>(isLive ? [] : DEMO_HISTORY);
+  const [items, setItems] = useState<HistoryRecord[]>([]);
   const [category, setCategory] = useState("all");
 
   useEffect(() => {
-    if (!isLive) {
-      setItems(DEMO_HISTORY);
+    if (!isLive || !selectedRepo.id) {
+      setItems([]);
       return;
     }
     let cancelled = false;

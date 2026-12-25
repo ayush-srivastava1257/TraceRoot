@@ -9,7 +9,7 @@ import { Badge, Button, Panel, RootProgressBar } from "@/components/ui/primitive
 import { DemoBanner, EmptyState, RepositoryCard } from "@/components/ui/data-components";
 
 export default function RepositoriesPage() {
-  const { repositories, selectedRepoId, setSelectedRepoId, pushToast } = useApp();
+  const { repositories, selectedRepoId, selectedRepo, setSelectedRepoId, pushToast } = useApp();
   const [query, setQuery] = useState("");
   const [langFilter, setLangFilter] = useState("all");
 
@@ -22,7 +22,7 @@ export default function RepositoriesPage() {
     return matchQuery && matchLang;
   });
 
-  const activeRepo = repositories.find((r) => r.id === selectedRepoId) ?? repositories[0];
+  const activeRepo = repositories.find((r) => r.id === selectedRepoId) ?? selectedRepo;
 
   return (
     <div className="space-y-6">

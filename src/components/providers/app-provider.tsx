@@ -8,15 +8,40 @@ import type {
   Repository,
 } from "@/types/traceroot";
 import {
-  DEMO_FIX_PATCHES,
-  DEMO_NOTIFICATIONS,
-  DEMO_REPOSITORIES,
-} from "@/data/demo-data";
-import {
   traceRootApi,
   type AuthUser,
   type BackendHealth,
 } from "@/services/api";
+
+const EMPTY_REPO: Repository = {
+  id: "",
+  name: "",
+  owner: "",
+  fullName: "",
+  description: "",
+  language: "",
+  defaultBranch: "main",
+  branches: ["main"],
+  visibility: "public",
+  lastUpdated: "",
+  lastScanAt: "",
+  healthScore: 0,
+  healthBreakdown: {
+    codeQuality: 0,
+    security: 0,
+    dependencies: 0,
+    maintainability: 0,
+    testCoverage: 0,
+  },
+  openIssues: 0,
+  securityFindings: 0,
+  techDebtHours: 0,
+  filesCount: 0,
+  linesOfCode: 0,
+  testCoverage: 0,
+  scanHistory: [],
+  mode: "connected",
+};
 
 export interface ToastItem {
   id: string;
@@ -26,6 +51,8 @@ export interface ToastItem {
 
 interface AppContextValue {
   mode: ConnectionMode;
+  backendChecked: boolean;
+  hasRepo: boolean;
   backendHealth: BackendHealth | null;
   authUser: AuthUser | null;
   refreshBackendStatus: (preferredRepoId?: string) => Promise<void>;
@@ -63,13 +90,14 @@ interface AppContextValue {
 const AppContext = createContext<AppContextValue | null>(null);
 
 export function AppProvider({ children }: { children: React.ReactNode }) {
+  const [backendChecked, setBackendChecked] = useState(false);
   const [backendHealth, setBackendHealth] = useState<BackendHealth | null>(null);
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
-  const [repositories, setRepositories] = useState<Repository[]>(DEMO_REPOSITORIES);
-  const [selectedRepoId, setSelectedRepoIdState] = useState(DEMO_REPOSITORIES[0].id);
-  const [selectedBranch, setSelectedBranch] = useState(DEMO_REPOSITORIES[0].defaultBranch);
-  const [fixes, setFixes] = useState<FixPatch[]>(DEMO_FIX_PATCHES);
-  const [notifications, setNotifications] = useState<NotificationItem[]>(DEMO_NOTIFICATIONS);
+  const [repositories, setRepositories] = useState<Repository[]>([]);
+  const [selectedRepoId, setSelectedRepoIdState] = useState("");
+  const [selectedBranch, setSelectedBranch] = useState("main");
+  const [fixes, setFixes] = useState<FixPatch[]>([]);
+  const [notifications, setNotifications] = useState<NotificationItem[]>([]);
   const [toasts, setToasts] = useState<ToastItem[]>([]);
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [globalSearchOpen, setGlobalSearchOpen] = useState(false);
@@ -115,28 +143,31 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       const me = await traceRootApi.getAuthMe();
       setAuthUser(me.user);
       const repoRes = await traceRootApi.listRepositories();
-      if (repoRes.ok && repoRes.data && repoRes.data.length > 0) {
+      if (repoRes.ok && repoRes.data) {
         setRepositories(repoRes.data);
-        const preferred = preferredRepoId
-          ? repoRes.data.find((r) => r.id === preferredRepoId)
-          : undefined;
-        if (preferred) {
-          setSelectedRepoIdState(preferred.id);
-          setSelectedBranch(preferred.defaultBranch);
-          const fixRes = await traceRootApi.listFixPatches(preferred.id);
-          if (fixRes.ok && fixRes.data) setFixes(fixRes.data);
-        } else {
-          setSelectedRepoIdState((prev) => {
-            const exists = repoRes.data!.some((r) => r.id === prev);
-            if (exists) return prev;
-            setSelectedBranch(repoRes.data![0].defaultBranch);
-            return repoRes.data![0].id;
-          });
+        if (repoRes.data.length > 0) {
+          const preferred = preferredRepoId
+            ? repoRes.data.find((r) => r.id === preferredRepoId)
+            : undefined;
+          if (preferred) {
+            setSelectedRepoIdState(preferred.id);
+            setSelectedBranch(preferred.defaultBranch);
+            const fixRes = await traceRootApi.listFixPatches(preferred.id);
+            if (fixRes.ok && fixRes.data) setFixes(fixRes.data);
+          } else {
+            setSelectedRepoIdState((prev) => {
+              const exists = repoRes.data!.some((r) => r.id === prev);
+              if (exists) return prev;
+              setSelectedBranch(repoRes.data![0].defaultBranch);
+              return repoRes.data![0].id;
+            });
+          }
         }
       }
     } else {
       setAuthUser(null);
     }
+    setBackendChecked(true);
   }, []);
 
   useEffect(() => {
@@ -148,12 +179,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setAuthUser(null);
   }, []);
 
+  const hasRepo = repositories.length > 0;
   const selectedRepo =
-    repositories.find((r) => r.id === selectedRepoId) ?? repositories[0];
+    repositories.find((r) => r.id === selectedRepoId) ?? repositories[0] ?? EMPTY_REPO;
 
   // Keep fixes & notifications synced live whenever the user switches repositories
   useEffect(() => {
-    if (selectedRepo.mode === "connected" && backendHealth) {
+    if (selectedRepo.id && backendHealth) {
       traceRootApi.listFixPatches(selectedRepo.id).then((res) => {
         if (res.ok && res.data) setFixes(res.data);
       });
@@ -174,10 +206,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         );
       });
     } else {
-      setFixes(DEMO_FIX_PATCHES);
-      setNotifications(DEMO_NOTIFICATIONS);
+      setFixes([]);
+      setNotifications([]);
     }
-  }, [selectedRepo.id, selectedRepo.mode, backendHealth]);
+  }, [selectedRepo.id, backendHealth]);
 
   const setSelectedRepoId = useCallback(
     (id: string) => {
@@ -267,7 +299,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   return (
     <AppContext.Provider
       value={{
-        mode: backendHealth ? "connected" : "demo",
+        mode: "connected",
+        backendChecked,
+        hasRepo,
         backendHealth,
         authUser,
         refreshBackendStatus,

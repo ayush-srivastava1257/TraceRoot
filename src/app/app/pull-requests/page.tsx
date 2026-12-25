@@ -5,7 +5,6 @@ import Link from "next/link";
 import { GitBranch, GitPullRequest, ArrowRight, Loader2, Sparkles } from "lucide-react";
 import { cn, formatShortDate } from "@/lib/utils";
 import type { PullRequestItem } from "@/types/traceroot";
-import { DEMO_PULL_REQUESTS } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import {
@@ -21,9 +20,9 @@ export default function PullRequestsPage() {
   const { selectedRepo, backendHealth, pushToast } = useApp();
   const isLive = selectedRepo.mode === "connected";
   const llmReady = Boolean(backendHealth?.llm_configured);
-  const [prs, setPrs] = useState<PullRequestItem[]>(isLive ? [] : DEMO_PULL_REQUESTS);
+  const [prs, setPrs] = useState<PullRequestItem[]>([]);
   const [selectedId, setSelectedId] = useState("");
-  const [loading, setLoading] = useState(isLive);
+  const [loading, setLoading] = useState(true);
   const [reviewingId, setReviewingId] = useState<string | null>(null);
 
   const handleRunAiReview = async () => {
@@ -57,9 +56,8 @@ export default function PullRequestsPage() {
   };
 
   useEffect(() => {
-    if (!isLive) {
-      setPrs(DEMO_PULL_REQUESTS);
-      setSelectedId(DEMO_PULL_REQUESTS[0].id);
+    if (!isLive || !selectedRepo.id) {
+      setPrs([]);
       setLoading(false);
       return;
     }

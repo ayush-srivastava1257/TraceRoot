@@ -2,7 +2,6 @@
 
 import React, { useEffect, useState } from "react";
 import type { AgentActivityRecord } from "@/types/traceroot";
-import { DEMO_AGENT_ACTIVITIES } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { Badge, Panel, StatusIndicator } from "@/components/ui/primitives";
@@ -11,13 +10,12 @@ import { AgentCard, DemoBanner, EmptyState, LogWindow } from "@/components/ui/da
 export default function AgentActivityPage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
-  const [agents, setAgents] = useState<AgentActivityRecord[]>(isLive ? [] : DEMO_AGENT_ACTIVITIES);
+  const [agents, setAgents] = useState<AgentActivityRecord[]>([]);
   const [selectedId, setSelectedId] = useState("");
 
   useEffect(() => {
-    if (!isLive) {
-      setAgents(DEMO_AGENT_ACTIVITIES);
-      setSelectedId(DEMO_AGENT_ACTIVITIES[0].id);
+    if (!isLive || !selectedRepo.id) {
+      setAgents([]);
       return;
     }
     let cancelled = false;

@@ -15,11 +15,6 @@ import type {
   Investigation,
   Repository,
 } from "@/types/traceroot";
-import {
-  DEMO_FIX_PATCHES,
-  DEMO_INVESTIGATIONS,
-  DEMO_REPOSITORIES,
-} from "@/data/demo-data";
 
 export const API_CONFIG = {
   baseUrl: (process.env.NEXT_PUBLIC_TRACEROOT_API_URL ?? "http://localhost:8000").replace(/\/$/, ""),
@@ -154,9 +149,9 @@ export const traceRootApi = {
       if (liveRepos.length > 0) {
         return { ok: true, mode: "connected", data: liveRepos };
       }
-      return { ok: true, mode: "demo", data: DEMO_REPOSITORIES };
+      return { ok: true, mode: "connected", data: [] };
     } catch {
-      return { ok: true, mode: "demo", data: DEMO_REPOSITORIES };
+      return { ok: false, mode: "connected", data: [], error: "Unable to load repositories from backend." };
     }
   },
 
@@ -263,9 +258,9 @@ export const traceRootApi = {
       const res = await fetchJson(`/v1/investigations${qs}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const rows = (await res.json()) as Investigation[];
-      return { ok: true, mode: repositoryId ? "connected" : rows.length > 0 ? "connected" : "demo", data: rows };
+      return { ok: true, mode: "connected", data: rows };
     } catch {
-      return { ok: true, mode: "demo", data: DEMO_INVESTIGATIONS };
+      return { ok: false, mode: "connected", data: [], error: "Unable to load investigations." };
     }
   },
 
@@ -281,9 +276,9 @@ export const traceRootApi = {
       const res = await fetchJson(`/v1/fixes${qs}`);
       if (!res.ok) throw new Error(`HTTP ${res.status}`);
       const rows = (await res.json()) as FixPatch[];
-      return { ok: true, mode: repositoryId ? "connected" : rows.length > 0 ? "connected" : "demo", data: rows };
+      return { ok: true, mode: "connected", data: rows };
     } catch {
-      return { ok: true, mode: "demo", data: DEMO_FIX_PATCHES };
+      return { ok: false, mode: "connected", data: [], error: "Unable to load fix proposals." };
     }
   },
 
@@ -462,14 +457,6 @@ export const traceRootApi = {
   },
 
   async authorizePullRequest(fixId: string): Promise<ApiResult<{ prUrl: string; prNumber: number }>> {
-    const health = await this.checkHealth();
-    if (!health) {
-      return {
-        ok: true,
-        mode: "demo",
-        data: { prNumber: 125, prUrl: `#demo-pr-${fixId}` },
-      };
-    }
     try {
       const res = await fetchJson(`/v1/fixes/${fixId}/open-pr`, {
         method: "POST",
@@ -486,9 +473,9 @@ export const traceRootApi = {
       return { ok: true, mode: "connected", data: await res.json() };
     } catch {
       return {
-        ok: true,
-        mode: "demo",
-        data: { prNumber: 125, prUrl: `#demo-pr-${fixId}` },
+        ok: false,
+        mode: "connected",
+        error: "Could not reach backend to open pull request.",
       };
     }
   },

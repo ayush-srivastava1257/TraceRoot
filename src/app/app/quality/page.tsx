@@ -13,7 +13,6 @@ import {
   Tooltip as RechartsTooltip,
 } from "recharts";
 import type { QualityIssue } from "@/types/traceroot";
-import { DEMO_QUALITY_ISSUES, QUALITY_TREND_DATA } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { Badge, Panel, SeverityIndicator } from "@/components/ui/primitives";
@@ -23,17 +22,15 @@ export default function CodeQualityPage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
   const [kindFilter, setKindFilter] = useState("all");
-  const [issues, setIssues] = useState<QualityIssue[]>(isLive ? [] : DEMO_QUALITY_ISSUES);
-  const [trends, setTrends] = useState(isLive ? [] : QUALITY_TREND_DATA);
-  const [avgCC, setAvgCC] = useState<number>(isLive ? 0 : 13.7);
-  const [debtHrs, setDebtHrs] = useState<number>(isLive ? selectedRepo.techDebtHours : 14.5);
+  const [issues, setIssues] = useState<QualityIssue[]>([]);
+  const [trends, setTrends] = useState<Array<{ label: string; score?: number; maintainability?: number; debtHours?: number; complexity?: number }>>([]);
+  const [avgCC, setAvgCC] = useState<number>(0);
+  const [debtHrs, setDebtHrs] = useState<number>(selectedRepo.techDebtHours);
 
   useEffect(() => {
-    if (!isLive) {
-      setIssues(DEMO_QUALITY_ISSUES);
-      setTrends(QUALITY_TREND_DATA);
-      setAvgCC(13.7);
-      setDebtHrs(14.5);
+    if (!isLive || !selectedRepo.id) {
+      setIssues([]);
+      setTrends([]);
       return;
     }
     let cancelled = false;

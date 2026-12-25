@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { ArrowLeft, ArrowRight, Loader2, Sparkles, Terminal, Wrench } from "lucide-react";
-import { DEMO_INVESTIGATIONS } from "@/data/demo-data";
 import type { Investigation } from "@/types/traceroot";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
@@ -25,10 +24,8 @@ export default function InvestigationDetailPage() {
   const { selectedRepo, backendHealth, refreshBackendStatus, pushToast } = useApp();
   const isLive = selectedRepo.mode === "connected";
   const llmReady = Boolean(backendHealth?.llm_configured);
-  const [inv, setInv] = useState<Investigation | null>(() =>
-    DEMO_INVESTIGATIONS.find((item) => item.id === params.id) ?? null
-  );
-  const [loading, setLoading] = useState(isLive && !inv);
+  const [inv, setInv] = useState<Investigation | null>(null);
+  const [loading, setLoading] = useState(true);
   const [enriching, setEnriching] = useState(false);
   const [generatingFix, setGeneratingFix] = useState(false);
 

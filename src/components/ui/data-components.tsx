@@ -454,44 +454,11 @@ export function EvidencePanel({
 /*                                 DemoBanner                                 */
 /* -------------------------------------------------------------------------- */
 
-export function DemoBanner({
-  compact = false,
-  className,
-}: {
+export function DemoBanner(_props: {
   compact?: boolean;
   className?: string;
 }) {
-  // Read live status safely inside client component
-  const { selectedRepo } = useApp();
-  const isLive = selectedRepo.mode === "connected";
-
-  if (isLive) {
-    return null;
-  }
-
-  return (
-    <div
-      className={cn(
-        "flex flex-wrap items-center justify-between gap-2 px-3.5 py-2 rounded-[3px] border border-forest/25 bg-blush-soft text-forest text-[12px]",
-        className
-      )}
-    >
-      <div className="flex items-center gap-2">
-        <span className="w-2 h-2 rounded-full bg-gold border border-forest shrink-0" aria-hidden="true" />
-        <span>
-          <strong className="font-medium">Demo Workspace</strong>
-          {!compact &&
-            " — Showing illustrative data for traceroot-demo/backend-service until you scan a live GitHub repository."}
-        </span>
-      </div>
-      <Link
-        href="/onboarding"
-        className="font-mono text-[11px] underline underline-offset-4 text-forest hover:opacity-75"
-      >
-        Connect repository
-      </Link>
-    </div>
-  );
+  return null;
 }
 
 /* -------------------------------------------------------------------------- */

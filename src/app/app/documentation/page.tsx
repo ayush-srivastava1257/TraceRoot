@@ -4,7 +4,6 @@ import React, { useEffect, useState } from "react";
 import { BookOpen, Copy, Check, Loader2, Sparkles } from "lucide-react";
 import { cn, formatShortDate } from "@/lib/utils";
 import type { DocEntry } from "@/types/traceroot";
-import { DEMO_DOCS } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { Badge, Button, Panel, RootProgressBar } from "@/components/ui/primitives";
@@ -14,7 +13,7 @@ export default function DocumentationPage() {
   const { selectedRepo, backendHealth, pushToast } = useApp();
   const isLive = selectedRepo.mode === "connected";
   const llmReady = Boolean(backendHealth?.llm_configured);
-  const [docs, setDocs] = useState<DocEntry[]>(isLive ? [] : DEMO_DOCS);
+  const [docs, setDocs] = useState<DocEntry[]>([]);
   const [filter, setFilter] = useState<"all" | "existing" | "missing" | "generated">("all");
   const [selectedId, setSelectedId] = useState("");
   const [copied, setCopied] = useState(false);
@@ -36,9 +35,8 @@ export default function DocumentationPage() {
   };
 
   useEffect(() => {
-    if (!isLive) {
-      setDocs(DEMO_DOCS);
-      setSelectedId(DEMO_DOCS[0].id);
+    if (!isLive || !selectedRepo.id) {
+      setDocs([]);
       return;
     }
     let cancelled = false;

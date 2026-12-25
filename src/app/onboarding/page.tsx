@@ -182,14 +182,16 @@ export default function OnboardingPage() {
   const [liveSummary, setLiveSummary] = useState<Record<string, unknown> | null>(null);
   const [liveError, setLiveError] = useState<string | null>(null);
 
-  const activeRepo = repositories.find((r) => r.id === selectedRepoId) ?? repositories[0];
+  const activeRepo = repositories.find((r) => r.id === selectedRepoId) ?? repositories[0] ?? null;
   const activeGhRepo =
     verifiedPublicRepo ?? ghRepos.find((r) => r.fullName === selectedGhFullName) ?? null;
   const activeLabel = activeGhRepo
     ? `${activeGhRepo.fullName}@${selectedBranch}`
     : githubUrl.trim()
     ? `${githubUrl.trim()}@${selectedBranch}`
-    : `${activeRepo.fullName}@${selectedBranch}`;
+    : activeRepo
+    ? `${activeRepo.fullName}@${selectedBranch}`
+    : "No repository selected";
 
   const handleVerifyPublicRepo = async () => {
     const url = githubUrl.trim();
@@ -322,14 +324,7 @@ export default function OnboardingPage() {
       };
     }
 
-    setInitProgress(2); // matches initial state: 2 OK, 1 RUNNING, 2 WAITING
-    const timers = [
-      setTimeout(() => setInitProgress(3), 1100),
-      setTimeout(() => setInitProgress(4), 2200),
-      setTimeout(() => setInitProgress(5), 3300),
-      setTimeout(() => setStep(5), 4200),
-    ];
-    return () => timers.forEach(clearTimeout);
+    setLiveError("Backend is unreachable or no scan job was started. Please return to Step 2 and try again.");
   }, [step, liveJobId, liveRepoId, refreshBackendStatus]);
 
   const initLogs: LogEntry[] = liveJobId
@@ -375,7 +370,7 @@ export default function OnboardingPage() {
       setSelectedRepoId(liveRepoId);
       pushToast("Workspace ready", `Loaded ${activeGhRepo?.fullName ?? activeLabel}`);
     } else {
-      pushToast("Workspace ready", `Loaded ${activeRepo.fullName} on ${selectedBranch}`);
+      pushToast("Workspace ready", `Loaded ${activeRepo?.fullName ?? activeLabel}`);
     }
     router.push("/app");
   };
@@ -971,13 +966,13 @@ export default function OnboardingPage() {
                     Repository Health
                   </p>
                   <p className="font-serif text-[38px] text-gold leading-none mt-2">
-                    {liveSummary ? String(liveSummary.health_score ?? activeRepo.healthScore) : activeRepo.healthScore}
+                    {liveSummary ? String(liveSummary.health_score ?? activeRepo?.healthScore ?? 0) : activeRepo?.healthScore ?? 0}
                     <span className="text-[18px] text-rose">/100</span>
                   </p>
                   <p className="text-[12px] text-rose/85 mt-2">
                     {liveSummary
                       ? `${liveSummary.files_count ?? 0} files · ${Number(liveSummary.lines_of_code ?? 0).toLocaleString()} LOC mapped`
-                      : `${activeRepo.filesCount} files · ${activeRepo.linesOfCode.toLocaleString()} LOC mapped`}
+                      : `${activeRepo?.filesCount ?? 0} files · ${(activeRepo?.linesOfCode ?? 0).toLocaleString()} LOC mapped`}
                   </p>
                 </Panel>
 
@@ -986,7 +981,7 @@ export default function OnboardingPage() {
                     Quality Hotspots
                   </p>
                   <p className="font-serif text-[38px] text-forest leading-none mt-2">
-                    {liveSummary ? String(liveSummary.quality_issues ?? 0) : activeRepo.openIssues}
+                    {liveSummary ? String(liveSummary.quality_issues ?? 0) : activeRepo?.openIssues ?? 0}
                   </p>
                   <p className="text-[12px] text-forest/75 mt-2">
                     {liveSummary
@@ -1000,7 +995,7 @@ export default function OnboardingPage() {
                     Security Findings
                   </p>
                   <p className="font-serif text-[38px] text-forest leading-none mt-2">
-                    {liveSummary ? String(liveSummary.security_findings ?? 0) : activeRepo.securityFindings}
+                    {liveSummary ? String(liveSummary.security_findings ?? 0) : activeRepo?.securityFindings ?? 0}
                   </p>
                   <p className="text-[12px] text-forest/75 mt-2">
                     {liveSummary
@@ -1014,7 +1009,7 @@ export default function OnboardingPage() {
                     Code Quality Debt
                   </p>
                   <p className="font-serif text-[38px] text-forest leading-none mt-2">
-                    {liveSummary ? `${liveSummary.tech_debt_hours ?? 0}h` : `${activeRepo.techDebtHours}h`}
+                    {liveSummary ? `${liveSummary.tech_debt_hours ?? 0}h` : `${activeRepo?.techDebtHours ?? 0}h`}
                   </p>
                   <p className="text-[12px] text-forest/75 mt-2">
                     {liveSummary

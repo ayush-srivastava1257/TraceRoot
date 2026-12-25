@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ShieldAlert, ArrowRight } from "lucide-react";
 import { cn, formatShortDate } from "@/lib/utils";
 import type { SecurityFinding, SeverityLevel } from "@/types/traceroot";
-import { DEMO_SECURITY_FINDINGS } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import {
@@ -20,15 +19,14 @@ import { CodeBlock, DemoBanner, EmptyState, MetricCard } from "@/components/ui/d
 export default function SecurityCenterPage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
-  const [findings, setFindings] = useState<SecurityFinding[]>(isLive ? [] : DEMO_SECURITY_FINDINGS);
+  const [findings, setFindings] = useState<SecurityFinding[]>([]);
   const [severity, setSeverity] = useState<"all" | SeverityLevel>("all");
   const [category, setCategory] = useState("all");
   const [selectedId, setSelectedId] = useState("");
 
   useEffect(() => {
-    if (!isLive) {
-      setFindings(DEMO_SECURITY_FINDINGS);
-      setSelectedId(DEMO_SECURITY_FINDINGS[0].id);
+    if (!isLive || !selectedRepo.id) {
+      setFindings([]);
       return;
     }
     let cancelled = false;

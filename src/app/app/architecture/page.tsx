@@ -21,7 +21,6 @@ import {
 import { Maximize2, Minimize2, Network, RotateCcw } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { ArchitectureNodeData, SeverityLevel } from "@/types/traceroot";
-import { ARCHITECTURE_EDGES, ARCHITECTURE_NODES } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { Badge, Button, Panel, RootProgressBar, SeverityIndicator } from "@/components/ui/primitives";
@@ -586,18 +585,17 @@ function AutoFitOnChange({ trigger }: { trigger: string }) {
 export default function ArchitecturePage() {
   const { selectedRepo } = useApp();
   const isLive = selectedRepo.mode === "connected";
-  const [baseNodes, setBaseNodes] = useState<Node<ArchitectureNodeData>[]>(isLive ? [] : ARCHITECTURE_NODES);
-  const [baseEdges, setBaseEdges] = useState<Edge[]>(isLive ? [] : ARCHITECTURE_EDGES);
+  const [baseNodes, setBaseNodes] = useState<Node<ArchitectureNodeData>[]>([]);
+  const [baseEdges, setBaseEdges] = useState<Edge[]>([]);
   const [riskFilter, setRiskFilter] = useState<"all" | SeverityLevel>("all");
-  const [selectedNodeId, setSelectedNodeId] = useState<string>("api-billing");
+  const [selectedNodeId, setSelectedNodeId] = useState<string>("");
   const [hoveredEdgeId, setHoveredEdgeId] = useState<string | null>(null);
   const [expanded, setExpanded] = useState(false);
 
   useEffect(() => {
-    if (!isLive) {
-      setBaseNodes(ARCHITECTURE_NODES);
-      setBaseEdges(ARCHITECTURE_EDGES);
-      setSelectedNodeId("api-billing");
+    if (!isLive || !selectedRepo.id) {
+      setBaseNodes([]);
+      setBaseEdges([]);
       return;
     }
     let cancelled = false;

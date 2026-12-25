@@ -21,11 +21,6 @@ import {
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import type { ActivityEvent, AgentActivityRecord, Investigation } from "@/types/traceroot";
-import {
-  DEMO_ACTIVITY_EVENTS,
-  DEMO_AGENT_ACTIVITIES,
-  DEMO_INVESTIGATIONS,
-} from "@/data/demo-data";
 import { formatShortDate } from "@/lib/utils";
 import { Badge, Button, Panel, RootProgressBar } from "@/components/ui/primitives";
 import {
@@ -41,16 +36,16 @@ export default function DashboardOverviewPage() {
   const { selectedRepo, selectedBranch, fixes, pushToast } = useApp();
   const isLive = selectedRepo.mode === "connected";
 
-  const [investigations, setInvestigations] = useState<Investigation[]>(isLive ? [] : DEMO_INVESTIGATIONS);
-  const [agents, setAgents] = useState<AgentActivityRecord[]>(isLive ? [] : DEMO_AGENT_ACTIVITIES);
-  const [events, setEvents] = useState<ActivityEvent[]>(isLive ? [] : DEMO_ACTIVITY_EVENTS);
-  const [loadingLive, setLoadingLive] = useState(isLive);
+  const [investigations, setInvestigations] = useState<Investigation[]>([]);
+  const [agents, setAgents] = useState<AgentActivityRecord[]>([]);
+  const [events, setEvents] = useState<ActivityEvent[]>([]);
+  const [loadingLive, setLoadingLive] = useState(true);
 
   useEffect(() => {
-    if (!isLive) {
-      setInvestigations(DEMO_INVESTIGATIONS);
-      setAgents(DEMO_AGENT_ACTIVITIES);
-      setEvents(DEMO_ACTIVITY_EVENTS);
+    if (!isLive || !selectedRepo.id) {
+      setInvestigations([]);
+      setAgents([]);
+      setEvents([]);
       setLoadingLive(false);
       return;
     }

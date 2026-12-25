@@ -3,7 +3,6 @@
 import React, { useEffect, useState } from "react";
 import { Brain, Plus, Search } from "lucide-react";
 import type { MemoryEntry } from "@/types/traceroot";
-import { DEMO_MEMORY_ENTRIES } from "@/data/demo-data";
 import { useApp } from "@/components/providers/app-provider";
 import { traceRootApi } from "@/services/api";
 import { formatShortDate } from "@/lib/utils";
@@ -13,7 +12,7 @@ import { DemoBanner, EmptyState } from "@/components/ui/data-components";
 export default function EngineeringMemoryPage() {
   const { selectedRepo, pushToast } = useApp();
   const isLive = selectedRepo.mode === "connected";
-  const [entries, setEntries] = useState<MemoryEntry[]>(isLive ? [] : DEMO_MEMORY_ENTRIES);
+  const [entries, setEntries] = useState<MemoryEntry[]>([]);
   const [query, setQuery] = useState("");
   const [kind, setKind] = useState("all");
   const [showAdd, setShowAdd] = useState(false);
@@ -21,8 +20,8 @@ export default function EngineeringMemoryPage() {
   const [summary, setSummary] = useState("");
 
   const loadEntries = () => {
-    if (!isLive) {
-      setEntries(DEMO_MEMORY_ENTRIES);
+    if (!isLive || !selectedRepo.id) {
+      setEntries([]);
       return;
     }
     traceRootApi.getRepositoryMemory(selectedRepo.id).then((rows: MemoryEntry[]) => {
