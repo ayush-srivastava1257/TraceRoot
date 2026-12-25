@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <rect width="512" height="512" fill="#192E1B"/>
+  <!-- Horizon line in antique gold -->
+  <line x1="112" y1="246" x2="400" y2="246" stroke="#CDA45E" stroke-width="14" stroke-linecap="round"/>
+  <!-- Vertical stem above horizon -->
+  <line x1="256" y1="246" x2="256" y2="162" stroke="#EBC9D0" stroke-width="16" stroke-linecap="round"/>
+  <!-- Airy minimal canopy dot cluster -->
+  <circle cx="256" cy="122" r="18" fill="#CDA45E"/>
+  <circle cx="216" cy="146" r="11" fill="#D6B4BA"/>
+  <circle cx="298" cy="142" r="12" fill="#CDA45E"/>
+  <circle cx="192" cy="176" r="14" fill="#EBC9D0"/>
+  <circle cx="320" cy="174" r="14" fill="#EBC9D0"/>
+  <!-- Spreading roots below horizon -->
+  <path
+    d="M256 246 C256 292 212 332 162 374 M256 246 L256 382 M256 246 C256 292 300 332 350 374"
+    stroke="#EBC9D0"
+    stroke-width="15"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <!-- Root tip nodes -->
+  <circle cx="154" cy="380" r="13" fill="#EBC9D0"/>
+  <circle cx="256" cy="396" r="14" fill="#CDA45E"/>
+  <circle cx="358" cy="380" r="13" fill="#EBC9D0"/>
+</svg>

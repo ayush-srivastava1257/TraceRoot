@@ -1,0 +1,34 @@
+# Dependencies
+node_modules/
+backend/.venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+backend/.pytest_cache/
+
+# Build outputs
+.next/
+out/
+tsconfig.tsbuildinfo
+
+# Environment & secrets — NEVER commit!
+.env
+**/.env
+.env.local
+.env*.local
+backend/.env
+
+# Local databases & cloned scan workspaces
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+backend/traceroot.db
+backend/workspaces/
+
+# Logs & OS
+*.log
+.DS_Store
+Thumbs.db
