@@ -223,6 +223,10 @@ export default function OnboardingPage() {
       refreshBackendStatus();
       pushToast("GitHub connected", "Select one of your repositories below to start scanning.");
       window.history.replaceState({}, "", "/onboarding");
+    } else if (params.get("mode") === "public") {
+      setEntryMode("public");
+      setStep(2);
+      window.history.replaceState({}, "", "/onboarding");
     }
   }, [refreshBackendStatus, pushToast]);
 
@@ -269,7 +273,7 @@ export default function OnboardingPage() {
     if (!res.ok) {
       setGithubMessage(
         res.error ||
-          "GitHub App/OAuth backend is not configured yet. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to backend/.env, or continue with a public GitHub URL / Demo Workspace."
+          "GitHub App/OAuth backend is not configured yet. Add GITHUB_CLIENT_ID and GITHUB_CLIENT_SECRET to backend/.env, or scan a public GitHub URL instead."
       );
       return;
     }

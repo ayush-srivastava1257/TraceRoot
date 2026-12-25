@@ -3,7 +3,7 @@
 import React, { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { ArrowLeft, Github, Lock, ArrowRight } from "lucide-react";
+import { ArrowLeft, Github, Globe, Lock, ArrowRight } from "lucide-react";
 import { TraceRootLogo } from "@/components/brand/logo";
 import { RootTree } from "@/components/brand/root-tree";
 import { useApp } from "@/components/providers/app-provider";
@@ -21,7 +21,7 @@ export default function SignInPage() {
     if (!res.ok) {
       setNotice(
         res.error ||
-          "GitHub OAuth backend is not connected in this preview. Use Explore Demo Workspace to continue immediately."
+          "GitHub OAuth backend is not connected yet. Use Scan a Public Repository to continue."
       );
       return;
     }
@@ -117,7 +117,7 @@ export default function SignInPage() {
           <p className="text-[14px] text-forest/75 mt-2">
             {authUser
               ? `Signed in as @${authUser.login}. Open your workspace or scan another GitHub repository.`
-              : "Connect your GitHub workspace or step directly into the interactive demo repository."}
+              : "Connect your GitHub workspace or scan any public GitHub repository."}
           </p>
 
           <div className="mt-7 space-y-3">
@@ -148,9 +148,10 @@ export default function SignInPage() {
                   <Github className="w-4 h-4" strokeWidth={1.6} />
                   Continue with GitHub
                 </Button>
-                <Link href="/app" className="block">
+                <Link href="/onboarding?mode=public" className="block">
                   <Button type="button" variant="gold" size="lg" className="w-full">
-                    Explore Demo Workspace
+                    <Globe className="w-4 h-4" strokeWidth={1.6} />
+                    Scan a Public Repository
                     <ArrowRight className="w-4 h-4" strokeWidth={1.6} />
                   </Button>
                 </Link>

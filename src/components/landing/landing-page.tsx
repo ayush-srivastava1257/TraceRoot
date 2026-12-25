@@ -784,9 +784,9 @@ export function LandingPage() {
                 Start investigating
               </Button>
             </Link>
-            <Link href="/app">
+            <Link href="/onboarding?mode=public">
               <Button variant="outline-dark" size="lg">
-                Explore demo
+                Scan a Public Repository
               </Button>
             </Link>
           </div>
@@ -819,7 +819,7 @@ export function LandingPage() {
                 <li><a href="#product" className="hover:text-gold transition-colors">Overview</a></li>
                 <li><a href="#capabilities" className="hover:text-gold transition-colors">Capabilities</a></li>
                 <li><a href="#how-it-works" className="hover:text-gold transition-colors">How It Works</a></li>
-                <li><Link href="/app" className="hover:text-gold transition-colors">Demo Workspace</Link></li>
+                <li><Link href="/onboarding?mode=public" className="hover:text-gold transition-colors">Scan a Public Repo</Link></li>
               </ul>
             </div>
             <div className="md:col-span-2 space-y-3">

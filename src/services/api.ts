@@ -128,7 +128,7 @@ export const traceRootApi = {
         error:
           "TraceRoot backend is not reachable at " +
           API_CONFIG.baseUrl +
-          ". Start the FastAPI server (`uvicorn app.main:app --port 8000`) or continue in Demo Workspace.",
+          ". If hosted on a free tier, wait ~30s for it to wake up and try again.",
       };
     }
     if (!health.github_oauth_configured) {
@@ -136,7 +136,7 @@ export const traceRootApi = {
         ok: false,
         mode: "connected",
         error:
-          "Backend is online, but GitHub OAuth credentials (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET) are not yet set in backend/.env. You can still scan any public GitHub URL or explore Demo Workspace.",
+          "Backend is online, but GitHub OAuth credentials (GITHUB_CLIENT_ID / GITHUB_CLIENT_SECRET) are not configured yet. You can still scan any public GitHub repository URL.",
       };
     }
     return {
@@ -238,7 +238,7 @@ export const traceRootApi = {
       return {
         ok: false,
         mode: "demo",
-        error: `Backend unreachable at ${API_CONFIG.baseUrl}. Running simulated Demo Workspace instead.`,
+        error: `Backend unreachable at ${API_CONFIG.baseUrl}. Please retry once the server finishes waking up.`,
       };
     }
   },
