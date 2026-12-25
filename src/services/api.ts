@@ -86,7 +86,9 @@ export const traceRootApi = {
   async checkHealth(): Promise<BackendHealth | null> {
     try {
       const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), 2200);
+      const isLocal = /^https?:\/\/(localhost|127\.0\.0\.1)(:|\/|$)/i.test(API_CONFIG.baseUrl);
+      // Hosted free-tier backends (e.g. Render) can take 20-45s on cold start
+      const timer = setTimeout(() => controller.abort(), isLocal ? 2500 : 45000);
       const res = await fetch(`${API_CONFIG.baseUrl}/health`, {
         signal: controller.signal,
         credentials: "include",
